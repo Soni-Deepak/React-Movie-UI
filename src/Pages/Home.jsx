@@ -1,15 +1,32 @@
-import React, { useState } from 'react'
+import React, { useState , useEffect } from 'react'
 import MovieCard from '../components/MovieCard'
+import "../css/Home.css"
+import { searchMovies , getPopularMovies } from '../sevices/api'
 
 const Home = () => {
 
     const [searchQuery, setSearchQuery] = useState("")
+    // const movies = getPopularMovies()
+    const [movies, setMovies ] = useState([])
+    const [error, setError] = useState(null)
+    const [loading, setLoading] = useState(true)
 
-    const movies = [
-        {id: 1 , title: "John Wick", release_date: "2020"},
-        {id: 2 , title: "Terminator", release_date: "1999"},
-        {id: 3 , title: "Transformer", release_date: "1998"},
-    ]
+    useEffect(() => {
+        const loadPopularMovies = async ()  => {
+            try{
+                const popularMovies = await getPopularMovies()
+                setMovies(popularMovies)
+            } catch (err) {
+                console.log(err)
+                setError("Failed to load movies...")
+            }
+            finally {
+                setLoading(false)
+            }
+        }
+
+        loadPopularMovies()
+    }, [])
 
     const handleSearch = (e) => {
         e.preventDefault()
@@ -28,7 +45,9 @@ const Home = () => {
 
 
         <div className="movies-grid">
-            {movies.map((movie) => (
+            {movies.map((movie) => 
+            // movie.title.toLowerCase().startsWith(searchQuery) && (
+            (
                 <MovieCard movie = {movie} key = {movie.id} />
             ))}
         </div>
